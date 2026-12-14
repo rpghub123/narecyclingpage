@@ -1,0 +1,228 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Recycling page prototype</title>
+<meta name="claude:search" content="A responsive UI/UX design prototype of a whole recycling instructions page for a retro merchandise shop. Pick a country and a product to see which bin each packaging material goes in, compare with the current layout, and read design handoff notes.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&family=PT+Sans:wght@400;700&display=swap">
+<style>
+/* Layout: the staging page, with a sticky country and product bar and material-to-bin rows. Single light look, matching the shop. */
+:root{--paper:#edeae0;--cream:#fbf7ec;--card:#faf8f2;--ink:#3d3c39;--soft:#64615a;--line:#cbc6b8;--blue:#1d68b0;--yellow:#ffd765;--green:#a0ca82;--coral:#e4604a;--white:#fff;--warn:#fbe9b0;
+--head:Oswald,"Arial Narrow",sans-serif;--body:"PT Sans",system-ui,sans-serif}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--paper);color:var(--ink);font:17px/1.5 var(--body)}
+.wrap{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--head);font-weight:600;text-transform:uppercase;letter-spacing:.02em;line-height:1.15;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.4rem,3.4vw,1.9rem)} h3{font-size:1.15rem}
+p{margin:0}
+button,select{font:700 .95rem var(--body);color:var(--ink);background:var(--white);border:1.5px solid var(--ink);border-radius:22px;min-height:44px;padding:8px 16px;cursor:pointer;white-space:nowrap}
+button[aria-pressed="true"]{background:var(--ink);color:var(--white)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+img{display:block;height:auto}
+.proto{background:var(--white);border-bottom:2px solid var(--ink)}
+.proto .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-block:8px}
+.proto nav{display:flex;gap:6px}.proto button{min-height:36px;padding:4px 14px}
+.proto span{font-size:.85rem;font-weight:700}
+.ship{background:var(--yellow);text-align:center}
+.ship .wrap{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:center;padding-block:8px}
+.pill{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:6px 20px;border-radius:24px;font:600 .95rem var(--head);text-transform:uppercase;border:0;background:var(--ink);color:var(--white);white-space:nowrap}
+.pill.y{background:var(--yellow);color:var(--ink)}.pill.w{background:var(--white);color:var(--ink)}
+.top{background:var(--ink);color:var(--white)}
+.top .wrap{max-width:1180px;display:flex;align-items:center;gap:12px;padding-block:8px;min-height:76px}
+.top .logo{margin-right:auto;width:80px}
+.hero{background:var(--green);padding-block:40px 64px;position:relative}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:32px;align-items:center}
+.hero h1 img{width:100%;max-width:520px}
+.hero p{max-width:52ch;font-size:1.2rem;margin-top:16px}
+.hero .art{justify-self:center;width:100%;max-width:360px}
+.torn::after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:20px;background:var(--cream);clip-path:polygon(0 60%,4% 35%,9% 65%,15% 40%,21% 70%,28% 30%,34% 60%,41% 40%,48% 72%,55% 38%,62% 62%,69% 30%,76% 66%,83% 42%,90% 68%,95% 35%,100% 55%,100% 100%,0 100%)}
+.picker{background:var(--cream);text-align:center;padding-block:32px 40px}
+.picker .script{margin:0 auto;width:min(420px,80%)}
+.picker h2{font-size:clamp(1.9rem,5.5vw,3.4rem);margin:4px 0 28px}
+.tiles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:24px 12px}
+.tiles button{background:none;border:0;border-radius:8px;padding:4px;display:flex;flex-direction:column;align-items:center;gap:10px;white-space:normal;font:600 1rem var(--head);text-transform:uppercase;line-height:1.2}
+.tiles img{width:100%;max-width:120px;border-radius:50%;transition:transform .15s}
+.tiles button:hover img{transform:scale(1.06)}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--cream);border-block:1.5px solid var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--cream)}
+.bar .wrap{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;padding-block:10px}
+.chips{display:flex;gap:6px;min-width:0;max-width:100%}
+.jump{display:flex;gap:6px;min-width:0}.jump select{min-width:0;max-width:280px;flex:1}
+.groups{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;padding-block:24px 56px}
+.group{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:clamp(16px,3vw,32px);scroll-margin-top:84px;min-width:0}
+.ghead{display:flex;align-items:center;gap:14px}
+.ghead img{width:52px;border-radius:50%}
+.toggle{display:none}
+.sum{margin-top:12px;max-width:70ch}
+.symbols{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:16px 0;padding:12px;background:var(--paper);border-radius:6px}
+.symbols img{max-width:100%;mix-blend-mode:multiply}
+.pdf{display:inline-flex;flex-direction:column;align-items:flex-start;text-align:left;border-radius:8px;white-space:normal;margin-bottom:16px}
+.pdf small{font-weight:400;color:var(--soft)}
+.sep{font-weight:700;margin-bottom:8px;font-size:1.1rem}
+ul.rows{list-style:none;margin:0;padding:0;border-top:1.5px solid var(--ink)}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) 24px minmax(0,1fr);gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.rows .arrow{color:var(--soft);text-align:center}
+.bin{display:flex;gap:10px;align-items:center;font-weight:700}
+.sw{flex:none;width:22px;height:28px;border-radius:2px 2px 5px 5px;border:1.5px solid var(--ink);border-top-width:6px;background:var(--white)}
+.sw.y{background:var(--yellow)}.sw.b{background:var(--blue)}
+.note{margin-top:10px;color:var(--soft);font-size:.95rem;max-width:75ch}
+.sub{margin:22px 0 8px}
+.all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.all h3{margin-bottom:6px}
+.all .rows li{grid-template-columns:minmax(0,1fr);gap:2px}.all .arrow{display:none}
+details{margin-top:14px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;padding:12px 0 4px;min-height:44px}
+details p,details ul,details ol{margin-top:6px;margin-bottom:0;max-width:72ch}
+details p+p{margin-top:12px}
+footer{background:var(--ink);color:var(--white);position:relative;padding-block:56px 32px}
+footer::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/20px 14px,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/20px 14px}
+.fcols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;gap:24px}
+.fcols h3{margin-bottom:12px;font-size:1.05rem}
+.fcols ul{list-style:none;margin:0;padding:0;display:grid;gap:10px;font-size:.95rem}
+.tag{background:var(--yellow);color:var(--ink);border-radius:8px;padding:2px 8px;font-size:.75rem;margin-left:6px}
+.social{display:flex;flex-direction:column;gap:10px}
+.badge{margin:36px auto 24px}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center;font-size:.9rem;opacity:.85}
+.legal .pill{margin-left:auto}
+/* current view */
+.current .groups{gap:0}
+.old{border-bottom:2px solid var(--ink);padding-block:32px;scroll-margin-top:16px}
+.old .head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.old .symbols{background:none;padding:0}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:32px;margin-top:20px}
+.cols p{margin-top:8px}.cols h4{margin-top:16px}
+.flag{background:var(--warn);padding:10px 14px;border-radius:6px;font-size:.95rem}
+.notes{background:var(--card);border-radius:6px;padding:clamp(16px,3vw,32px);margin-block:24px}
+.notes h3{margin:24px 0 8px}.notes li{margin-bottom:6px;max-width:75ch}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:480px}
+td,th{border-bottom:1px solid var(--line);text-align:left;padding:8px 12px 8px 0;vertical-align:top}
+.toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--white);border:2px solid var(--yellow);border-radius:8px;padding:10px 16px;z-index:20;width:max-content;max-width:calc(100% - 32px);text-align:center}
+@media(max-width:1100px){.cols{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.fcols{grid-template-columns:repeat(3,minmax(0,1fr))}.social{flex-direction:row;grid-column:1/-1}}
+@media(max-width:700px){
+ body{font-size:16px}
+ .top .wrap{gap:6px;min-height:64px}.top .logo{width:58px}.top .pill{padding:4px 10px;font-size:.8rem;min-height:36px}
+ .hero{padding-block:24px 48px}.hero .wrap{grid-template-columns:minmax(0,1fr);gap:20px}.hero .art{max-width:240px;order:-1}.hero p{font-size:1.05rem}
+ .tiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 8px}.tiles button{font-size:.82rem}.tiles img{max-width:88px}
+ .bar .wrap{gap:8px}.chips,.jump{width:100%}.chips button{flex:1;padding:6px 2px;min-width:0;font-size:.85rem}.jump select{max-width:none}
+ .group{scroll-margin-top:132px;padding:16px}
+ .toggle{display:inline-flex;margin-left:auto;width:44px;padding:0;justify-content:center;align-items:center;flex:none}
+ .group:not(.open) .body{display:none}
+ .ghead{cursor:pointer}.ghead h2{min-width:0}.ghead img{width:44px}
+ .all,.cols{grid-template-columns:minmax(0,1fr);gap:24px}
+ .rows li{grid-template-columns:minmax(0,1fr);gap:4px}.rows .arrow{display:none}
+ .symbols{justify-content:center}.symbols .wide{flex-basis:100%;display:flex;justify-content:center}
+ .fcols{grid-template-columns:repeat(2,minmax(0,1fr))}.legal .pill{margin-left:0}
+}
+@media(max-width:380px){.top .wrap>span{display:none}.top .logo{width:52px}.top .pill{padding:4px 8px;font-size:.72rem}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.tiles img{transition:none}}
+</style>
+
+<div class="proto"><div class="wrap">
+ <span>Design prototype, not the live shop</span>
+ <nav aria-label="Prototype views"><button data-view="proposed">Proposed</button><button data-view="current">Current</button><button data-view="notes">Notes</button></nav>
+</div></div>
+<div id="app"></div>
+<div class="toast" role="status" hidden></div>
+<script src="assets.js"></script>
+<script src="content.js"></script>
+<script>
+const C={de:['Germany','en'],it:['Italy','it'],fr:['France','fr'],es:['Spain','es']};
+const $=s=>document.querySelector(s);
+const img=(k,alt,cls='')=>`<img class="${cls}" src="${IMG[k][0]}" alt="${alt}" style="width:${IMG[k][1]}px">`;
+const pic=(k,alt,cls='')=>`<img class="${cls}" src="${IMG[k][0]}" alt="${alt}">`;
+let country='de',open=new Set(['tin']),current='tin';
+try{const s=localStorage.getItem('country');if(s==='all'||C[s])country=s}catch(e){}
+const inert=(label,cls)=>`<button class="${cls}" data-inert>${label}</button>`;
+
+function header(){return `<div class="ship"><div class="wrap"><p>Shipping only to selected European countries.</p>${inert('Select country','pill')}</div></div>
+<div class="top"><div class="wrap">${pic('logo','Nostalgic Art Merchandising','logo')}${inert('For retailers','pill y')}${inert('Online-shop','pill w')}<span>EN</span></div></div>
+<div class="hero torn"><div class="wrap"><div><h1>${pic('title','Let’s make a difference. We love recycling')}</h1><p>You’ve unpacked your new product. What next? On this page, we’ll show you how to sort cardboard, plastic film and other packaging materials correctly. Select your product below and find out what goes in which bin. The page is regularly expanded and updated.</p></div>${pic('pinup','Retro illustration of a woman holding a daisy','art')}</div></div>
+<div class="picker" id="picker"><div class="wrap">${pic('pick','Pick your product and','script')}<h2>Find out how to recycle!</h2><div class="tiles">${GROUPS.map(g=>`<button data-go="${g.id}">${pic('i_'+g.id,'')}<span>${g.name}</span></button>`).join('')}</div></div></div>`}
+
+function footer(){const col=(h,l)=>`<div><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+return `<footer><div class="wrap"><div class="fcols">
+${col('Shops &amp; retailers',['Collection','Theme worlds','Presentation','B2B Online-Shop','Catalogue','Contact'])}
+${col('For your home',['Product Groups','Brands','Online-Shop'])}
+${col('Brands &amp; agencies',['Services','Application possibilities','Promotional Catalogue','Request'])}
+${col('About us',['We Love Retro','Kanonenhalle ↗','Directions','Sitemap'])}
+${col('Company',['Jobs<span class="tag">Hiring</span>','Press','Recycling &amp; disposal','Legal notice','Contact'])}
+<div class="social">${['facebook','instagram','youtube','pinterest'].map(n=>img(n,n)).join('')}</div></div>
+${img('badge','©2026 Nostalgic-Art.de','badge')}
+<div class="legal"><span>Legal notice</span><span>Privacy</span><span>Contact</span><span>Cookie preferences</span>${inert('EN','pill w')}</div></div></footer>`}
+
+const symbols=g=>`<div class="symbols">${SYM[g.id].map(([k,alt,w])=>`<span class="${w?'wide':''}">${img(k,alt)}</span>`).join('')}</div>`;
+const rows=r=>`<ul class="rows">${r.map(([m,b,s])=>`<li><span>${m}</span><span class="arrow" aria-hidden="true">→</span><span class="bin"><span class="sw ${s}" aria-hidden="true"></span><span>${b}</span></span></li>`).join('')}</ul>`;
+const block=(d,c)=>{const x=d[c];return `<div lang="${C[c][1]}">${x.sep?`<p class="sep">${x.sep}</p>`:''}${rows(x.rows)}<p class="note">${x.note}</p>${x.bat?`<h3 class="sub">${x.bat.title}</h3>${rows(x.bat.rows)}`:''}</div>`};
+const fullText=(d,c)=>`<p lang="${C[c][1]}">${d[c].full}</p>${d[c].bat?`<p lang="${C[c][1]}">${d[c].bat.full}</p><p>${inert('Electrical equipment collection','')} ${inert('Battery collection','')}</p>`:''}`;
+const extra=e=>`<details><summary>${e.title}</summary><p>${e.intro}</p><${e.tag}>${e.items.map(i=>`<li>${i}</li>`).join('')}</${e.tag}></details>`;
+const pdf=g=>g.pdf?inert(`${g.pdf[0]}<small>${g.pdf[1]}</small>`,'pdf'):'';
+
+function group(g){const cs=country==='all'?Object.keys(C):[country];const o=open.has(g.id);
+return `<section class="group ${o?'open':''}" id="${g.id}"><div class="ghead" data-toggle="${g.id}">${pic('i_'+g.id,'')}<h2>${g.name}</h2><button class="toggle" aria-expanded="${o}" aria-label="Show ${g.name}">${o?'−':'+'}</button></div>
+<div class="body"><p class="sum">${g.sum}</p>${symbols(g)}${pdf(g)}
+${country==='all'?`<div class="all">${cs.map(c=>`<div><h3>${C[c][0]}</h3>${block(g.data,c)}</div>`).join('')}</div>`:block(g.data,country)}
+${g.extra?extra(g.extra):''}
+<details><summary>Full wording and packaging details</summary>${g.more?`<p>${g.more.trim()}</p>`:''}${cs.map(c=>`${country==='all'?`<h3 class="sub">${C[c][0]}</h3>`:''}${fullText(g.data,c)}`).join('')}</details></div></section>`}
+
+function proposed(){return header()+`<div class="bar" id="bar"><div class="wrap">
+<div class="chips" role="group" aria-label="Country">${[...Object.entries(C).map(([k,v])=>[k,v[0]]),['all','All']].map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===country}">${n}</button>`).join('')}</div>
+<div class="jump"><select id="product" aria-label="Jump to product">${GROUPS.map(g=>`<option value="${g.id}" ${g.id===current?'selected':''}>${g.name}</option>`).join('')}</select><button data-picker>All products</button></div></div></div>
+<main class="wrap groups">${GROUPS.map(group).join('')}</main>`+footer()}
+
+function now(){return `<div class="current">${header()}<main class="wrap groups">${GROUPS.map(g=>`<section class="old" id="${g.id}"><div class="head"><h2>${g.name}</h2>${symbols(g)}${pdf(g)}</div><p class="sum">${g.sum}${g.more}</p>
+<div class="cols">${Object.keys(C).map(c=>{const d=g.data[c];return `<div><h3>${C[c][0]}</h3><p lang="${C[c][1]}">${d.full}</p>${d.bat?`<h4>Clock and battery</h4><p lang="${C[c][1]}">${d.bat.full}</p>`:''}</div>`}).join('')}</div>
+${g.extra?`<h3 class="sub">${g.extra.title}</h3><p>${g.extra.intro}</p><${g.extra.tag}>${g.extra.items.map(i=>`<li>${i}</li>`).join('')}</${g.extra.tag}>`:''}</section>`).join('')}</main>${footer()}</div>`}
+
+function notes(){return `<main class="wrap"><div class="notes"><h2>Recommendation and handoff</h2>
+<p>Ask for the country once, then show short material-to-bin rows. The original paragraph stays one tap away under "Full wording and packaging details".</p>
+<h3>What changed</h3><ul>
+<li>One country selector for all 15 product groups, visible while scrolling.</li>
+<li>Product tiles and a "jump to product" menu lead straight to a group.</li>
+<li>Instructions are rows of material and destination, with a bin colour only where the text names one.</li>
+<li>On phones, each product group opens and closes, so the page is a short list.</li>
+<li>Wall clock disposal of clock and battery has its own rows, apart from packaging.</li></ul>
+<h3>Behaviour</h3><ul>
+<li>Preselect the country from the store's country or language. A manual choice wins and is remembered. The prototype starts on Germany.</li>
+<li>"All" shows every country for comparison.</li>
+<li>Keep all countries and groups in the HTML and hide with CSS, so search engines can still read them.</li></ul>
+<h3>Breakpoints</h3><div class="scroll"><table><tr><th></th><th>Above 700px</th><th>700px and below</th></tr>
+<tr><td>Product tiles</td><td>6 per row</td><td>3 per row</td></tr>
+<tr><td>Bar</td><td>One line</td><td>Country chips, then product menu</td></tr>
+<tr><td>Product groups</td><td>Always open</td><td>Collapsible, first one open</td></tr>
+<tr><td>Instructions</td><td>Material, arrow, bin in a row</td><td>Bin under material</td></tr></table></div>
+<h3>Check with the client before release</h3><ul>
+<li><b>Mugs and enamel mugs:</b> the symbols show PAP 20 and PAP 21, but the text says the paper tag is PAP 22.</li>
+<li><b>Magnet sets:</b> the Spanish symbol marks the foam insert as non-recyclable waste, but the Spanish text sends it to the yellow container.</li>
+<li><b>Magnet sets, Italian:</b> the foam is labelled "(7)" and the last line repeats it.</li>
+<li><b>Puzzles in cardboard box:</b> the symbols include LDPE 4 and yellow plastic, but the text lists no plastic.</li>
+<li><b>Round tin signs:</b> the French graphic shows a box and a paper sheet, but the text lists only cardboard.</li>
+<li><b>Language:</b> Germany's instructions are in English.</li>
+<li><b>Approval:</b> compliance should approve the shortened rows.</li></ul>
+<h3>About this prototype</h3><ul>
+<li>Header and footer follow your staging screenshots. Product group text and most symbols come from your full-page 1440 image, which shows a different header and footer, so compare the copy with staging.</li>
+<li>Symbols and artwork are cropped from screenshots. Use the original files in production.</li>
+<li>No mobile screenshot was provided. The phone layout of the current view is assumed.</li>
+<li>Header links, footer links and PDFs are not connected.</li></ul></div></main>`}
+
+const V={proposed,current:now,notes};
+const view=()=>V[location.hash.slice(1)]?location.hash.slice(1):'proposed';
+function render(){const v=view();$('#app').innerHTML=V[v]();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v))}
+function setOpen(id,on){on?open.add(id):open.delete(id);const s=document.getElementById(id);s.classList.toggle('open',on);const b=s.querySelector('.toggle');b.setAttribute('aria-expanded',on);b.textContent=on?'−':'+'}
+function go(id){current=id;setOpen(id,true);$('#product').value=id;document.getElementById(id).scrollIntoView()}
+let timer;
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-view],[data-c],[data-go],[data-toggle],[data-picker],[data-inert]');if(!t)return;
+ const d=t.dataset;
+ if(d.view){location.hash=d.view;render();scrollTo({top:0,behavior:'instant'})}
+ else if(d.c){const top=$('#'+current).getBoundingClientRect().top,past=$('#bar').getBoundingClientRect().top<=1;country=d.c;try{localStorage.setItem('country',country)}catch(x){}render();
+  if(past)scrollBy({top:$('#'+current).getBoundingClientRect().top-top,behavior:'instant'});$(`[data-c="${country}"]`).focus({preventScroll:true})}
+ else if(d.go)go(d.go);
+ else if(d.toggle){if(matchMedia('(max-width:700px)').matches){current=d.toggle;setOpen(d.toggle,!open.has(d.toggle));$('#product').value=current}}
+ else if('picker' in d)$('#picker').scrollIntoView();
+ else{const n=$('.toast');n.textContent='Not connected in this prototype.';n.hidden=false;clearTimeout(timer);timer=setTimeout(()=>n.hidden=true,2000)}
+});
+document.addEventListener('change',e=>{if(e.target.id==='product')go(e.target.value)});
+addEventListener('hashchange',render);render();
+</script>
+
+</body></html>
